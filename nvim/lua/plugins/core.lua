@@ -17,6 +17,17 @@ return {
       require("rose-pine").setup({
         dark_variant = "moon",
         disable_background = false,
+        -- Italics (drawn in Monaspace Radon by WezTerm) only for comments,
+        -- parameters and builtins like self/this; everything else upright
+        styles = { italic = false },
+        highlight_groups = {
+          Comment = { italic = true },
+          ["@string.documentation"] = { italic = true }, -- docstrings
+          ["@variable.builtin"] = { italic = true },
+          ["@variable.parameter"] = { italic = true },
+          ["@variable.parameter.builtin"] = { italic = true },
+          ["@parameter"] = { italic = true },
+        },
       })
       vim.cmd.colorscheme("rose-pine")
     end,

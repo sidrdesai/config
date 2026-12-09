@@ -4,13 +4,14 @@
 #
 # Sid Desai 2019
 
-local prompt_distro_fg=${DISTRO_COLOUR:-green}
+local prompt_distro_fg=${DISTRO_COLOUR:-2}
 local prompt_host_fg=${HOST_COLOUR:-cyan}
-local prompt_root_red=196
+local prompt_root_red=1
 #local prompt_line_fg="%(!.$prompt_root_red.15)"
 local prompt_line_fg="8"
 local prompt_paren_fg="8"
 local prompt_venv_fg="5"
+local prompt_git_fg="5"
 
 local prompt_head_start="."
 local prompt_line="-"
@@ -178,7 +179,7 @@ _prompt_git_compute() {
     local branch
     branch=$(git symbolic-ref --short HEAD 2>/dev/null) || { printf '0\n'; return }
 
-    local git_prompt=" %F{green}⎇ ${branch}%f"
+    local git_prompt=" %F{$prompt_git_fg}⎇ %{"$'\e[3m'"%}${branch}%{"$'\e[23m'"%}%f"
     local git_width=$(( 3 + ${#branch} ))
 
     local _git_status
@@ -236,10 +237,10 @@ _prompt_git_async_start() {
     # Cancel any in-flight job from the previous prompt.
     if [[ -n $_prompt_git_async_fd ]]; then
         zle -F "$_prompt_git_async_fd" 2>/dev/null
-        exec {_prompt_git_async_fd}<&- 2>/dev/null
+        { exec {_prompt_git_async_fd}<&- } 2>/dev/null
         _prompt_git_async_fd=
     fi
-    exec {_prompt_git_async_fd}< <(_prompt_git_compute) 2>/dev/null
+    { exec {_prompt_git_async_fd}< <(_prompt_git_compute) } 2>/dev/null
     [[ -n $_prompt_git_async_fd && _prompt_git_async_fd -gt 0 ]] || return
     zle -Fw "$_prompt_git_async_fd" _prompt_git_async_callback
 }

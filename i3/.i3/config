@@ -9,7 +9,7 @@
 #
 # Please see http://i3wm.org/docs/userguide.html for a complete reference!
 
-set $mod Mod1
+set $mod Mod4
 set $left h
 set $down j
 set $up k
@@ -160,7 +160,7 @@ bindsym $mod+r mode "resize"
 mode "launch" {
         bindsym f exec --no-startup-id "firefox" mode "default"
         bindsym p exec --no-startup-id "firefox --private-window" mode "default"
-        bindsym s exec --no-startup-id "spotify-launcher" mode "default"
+        bindsym s exec --no-startup-id "spotify" mode "default"
         bindsym c exec --no-startup-id "google-chrome-stable" mode "default"
         bindsym i exec --no-startup-id "google-chrome-stable --incognito" mode "default"
         bindsym d exec --no-startup-id "dwb" mode "default"
@@ -175,13 +175,20 @@ mode "launch" {
 
 bindsym $mod+n mode "launch"
 
+# Monitor layouts: DP-0 (2560x1440) is primary, HDMI-0 (1920x1080) is secondary.
+# Bottom edges are aligned (1440 - 1080 = 360px vertical offset).
+set $screen_left xrandr --output DP-0 --mode 2560x1440 --pos 1920x0 --primary --output HDMI-0 --mode 1920x1080 --pos 0x360 --scale 1x1
+set $screen_right xrandr --output DP-0 --mode 2560x1440 --pos 0x0 --primary --output HDMI-0 --mode 1920x1080 --pos 2560x360 --scale 1x1
+set $screen_off xrandr --output DP-0 --mode 2560x1440 --pos 0x0 --primary --output HDMI-0 --off
+set $screen_mirror xrandr --output DP-0 --mode 2560x1440 --pos 0x0 --primary --output HDMI-0 --mode 1920x1080 --scale-from 2560x1440 --same-as DP-0
+
 mode "screen" {
-        bindsym a exec --no-startup-id "xrandr --output HDMI-1-0 --auto --right-of eDP-1" mode "default"
-        bindsym l exec --no-startup-id "xrandr --output HDMI-1-0 --auto --left-of eDP-1" mode "default"
-        bindsym o exec --no-startup-id "xrandr --output HDMI-1-0 --off" mode "default"
-        bindsym m exec --no-startup-id "xrandr --output HDMI-1-0 --same-as eDP-1" mode "default"
+        bindsym a exec --no-startup-id "$screen_right; ~/.i3/wallpaper.sh" mode "default"
+        bindsym l exec --no-startup-id "$screen_left; ~/.i3/wallpaper.sh" mode "default"
+        bindsym o exec --no-startup-id "$screen_off; ~/.i3/wallpaper.sh" mode "default"
+        bindsym m exec --no-startup-id "$screen_mirror; ~/.i3/wallpaper.sh" mode "default"
         bindsym w exec --no-startup-id "~/.i3/wacom_script.sh" mode "default"
-        bindsym s exec --no-startup-id "import -window root ~/screenshot.jpg" mode "default"
+        bindsym s exec --no-startup-id "scrot" mode "default"
 
         bindsym Escape mode "default"
 }
@@ -216,8 +223,8 @@ exec --no-startup-id "wezterm"
 for_window [all] border pixel 1
 for_window [all] floating_border pixel 1
 
-#set background
-exec --no-startup-id "/bin/bash ~/.i3/wallpaper.sh"
+#set monitor layout, then background (feh needs the final layout)
+exec --no-startup-id "$screen_left; /bin/bash ~/.i3/wallpaper.sh"
 bindsym $mod+b exec --no-startup-id "/bin/bash ~/.i3/wallpaper.sh"
 
 #battery notifications
