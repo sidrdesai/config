@@ -15,8 +15,8 @@
         "pulseaudio",
         "network",
         "bluetooth",
-        "battery",
-        "cpu"
+        "cpu",
+        "battery"
     ],
     "sway/workspaces": {
         "disable-scroll": true,

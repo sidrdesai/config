@@ -1,0 +1,43 @@
+#!/bin/sh
+# Set a random wallpaper from $DIR every $INTERVAL seconds.
+#
+# The directory is re-scanned every round, so images added later are picked up
+# without restarting anything, and the current wallpaper is never chosen twice
+# in a row.
+#
+# Rotating also keeps a single high-contrast image off the panel for hours at a
+# stretch, which is what leaves a ghost on this IPS display.
+
+DIR="${1:-$HOME/Pictures/wallpapers}"
+INTERVAL="${2:-300}"
+
+# Only one cycler at a time: sway's `exec_always` starts a fresh copy on every
+# config reload, and the newcomer should bow out rather than race the original.
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/wallpaper-cycle.lock"
+flock -n 9 || exit 0
+
+current=
+
+while :; do
+    # Don't swap while the screen is off. Sway respawns swaybg on every
+    # background change and there is nothing there to see.
+    if swaymsg -t get_outputs | grep -q '"dpms": *true'; then
+        choices=$(find "$DIR" -maxdepth 1 -type f \
+            \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \
+               -o -iname '*.webp' -o -iname '*.bmp' \) | sort)
+
+        # Drop the current wallpaper from the running so the background always
+        # visibly changes -- unless it is the only one there is.
+        if [ -n "$current" ] && [ "$(printf '%s\n' "$choices" | wc -l)" -gt 1 ]; then
+            choices=$(printf '%s\n' "$choices" | grep -vxF "$current")
+        fi
+
+        # Empty directory yields an empty pick, which we simply skip.
+        next=$(printf '%s\n' "$choices" | shuf -n 1)
+        if [ -n "$next" ]; then
+            swaymsg "output * bg '$next' fill" >/dev/null && current=$next
+        fi
+    fi
+
+    sleep "$INTERVAL"
+done

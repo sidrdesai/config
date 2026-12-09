@@ -11,8 +11,13 @@ set $term wezterm
 set $menu wofi --show drun
 
 ### Output
-output * bg /home/sid/Pictures/wallpapers/mojolair.png fill
+# wallpaper-cycle picks a fresh random image from ~/Pictures/wallpapers every 5
+# minutes; the line below is only the first frame, until it takes over. Holds a
+# lock, so the extra copy started on every reload exits on its own.
+output * bg /home/sid/Pictures/wallpapers/tux.png fill
 output eDP-1 scale 1.0
+
+exec_always /home/sid/.config/sway/wallpaper-cycle
 
 ### Idle / lock
 set $lock swaylock -f -c 000000
